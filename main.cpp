@@ -1,8 +1,11 @@
 #include "raylib.h"
+#include <cmath>
+#include <algorithm>
 
 constexpr int WIDTH = 1280;
 constexpr int HEIGHT = 720;
 constexpr float FOCAL_LENGTH = 640.0f;
+constexpr float NEAR_PLANE = 0.5f;
 
 struct GameCamera
 {
@@ -24,6 +27,14 @@ struct Sphere
     }
 };
 
+struct Tile
+{
+    Vector3 vertices[4];
+
+};
+
+
+
 Vector2 project(const Vector3& point)
 {
     float x = point.x - camera.position.x;
@@ -36,6 +47,53 @@ Vector2 project(const Vector3& point)
         WIDTH/2.0f + x * scale,
         HEIGHT/2.0f - y * scale 
     };
+}
+
+void drawTile(const Tile& tile, Color color)
+{
+    Vector2 projVert[4];
+    for (int i  = 0; i < 4; i++)
+    {
+        projVert[i] = project(tile.vertices[i]);
+    }
+    DrawTriangle(projVert[0], projVert[1], projVert[2], color);
+    DrawTriangle(projVert[0], projVert[2], projVert[3], color);
+
+}
+
+void drawRoad(int row, int col, float tileSize, float offset)
+{
+    float x = 0;
+    float y = -1;
+    float z = 1.5f;
+
+    float xWidth = col*tileSize;
+
+    offset = std::fmod(offset, 2*tileSize);
+
+    for (int i = 0; i < row; i++)
+    {
+        for (int j = 0;  j < col; j++)
+        {
+            float xStart = x - xWidth/2 + tileSize*j;
+            float zStart = z + tileSize*i - offset;
+            float zEnd = zStart+tileSize;
+            if (zEnd <= NEAR_PLANE)
+                continue;
+            
+            zStart = std::max(zStart, NEAR_PLANE);
+            
+            Tile tile({{xStart, y, zStart}, {xStart+tileSize, y, zStart}, {xStart+tileSize, y, zStart+tileSize}, {xStart, y, zStart+tileSize}});
+            if ((i+j)%2 == 0)
+            {
+                drawTile(tile, WHITE);
+            }
+            else
+            {
+                drawTile(tile, SKYBLUE);
+            }
+        }
+    }
 }
 
 void drawSphere(const Sphere& sphere)
@@ -88,12 +146,18 @@ int main()
 
     SetTargetFPS(60);
 
-    Sphere sphere({0, 0, 5}, 0.5f);
+    float offset = 0.0f;
+    float roadSpeed = 5.0f;
+
+    Sphere sphere({0, -0.5f, 5}, 0.5f);
+    //Tile tile({{-1, -1, 3}, { 1, -1, 3}, { 1, -1, 5}, {-1, -1, 5}});
 
     while (!WindowShouldClose())
     {
         // Update game state
         float deltaTime = GetFrameTime();
+
+        offset += roadSpeed*deltaTime;
 
         updateSphere(sphere, deltaTime);
 
@@ -101,6 +165,8 @@ int main()
 
         ClearBackground(BLACK);
 
+        //drawTile(tile);
+        drawRoad(300, 6, 1, offset);
         drawSphere(sphere);
         DrawFPS(10, 10);
 

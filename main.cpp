@@ -53,6 +53,31 @@ void updateSphere(Sphere& sphere, float deltaTime)
 {
     constexpr float speed = 3.0f;
 
+    if (IsKeyDown(KEY_W))
+    {
+        sphere.center.z += speed * deltaTime;
+    }
+    if(IsKeyDown(KEY_S))
+    {        
+        sphere.center.z -= speed * deltaTime;
+    }
+    if (IsKeyDown(KEY_A))
+    {
+        sphere.center.x -= speed * deltaTime;
+    }
+    if(IsKeyDown(KEY_D))
+    {        
+        sphere.center.x += speed * deltaTime;
+    }
+    if (IsKeyDown(KEY_SPACE))
+    {
+        sphere.center.y += speed * deltaTime;
+    }
+    if(IsKeyDown(KEY_LEFT_SHIFT))
+    {        
+        sphere.center.y -= speed * deltaTime;
+    }
+
 }
 
 int main()
@@ -68,14 +93,16 @@ int main()
     while (!WindowShouldClose())
     {
         // Update game state
+        float deltaTime = GetFrameTime();
 
-        sphere.center.z +=0.1f;
+        updateSphere(sphere, deltaTime);
 
         BeginDrawing();
 
         ClearBackground(BLACK);
 
         drawSphere(sphere);
+        DrawFPS(10, 10);
 
         EndDrawing();
     }
